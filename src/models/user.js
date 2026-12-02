@@ -9,7 +9,7 @@ const userschema = new mongoose.Schema({
         required: true,
         minlength: 3,
         maxlength: 50,
-        
+
         trim: true,
     },
     lastName: {
@@ -18,11 +18,13 @@ const userschema = new mongoose.Schema({
     email: {
         type: String,
         required: true,
-        unique:true,
+        unique: true,
         lowercase: true,
         trim: true,
-        validate(value){
-            if(!validator.isEmail(value)) throw new Error("Invalid E-mail Address!"+err)
+        validate(value) {
+            if (!validator.isEmail(value)) {
+                throw new Error("Invalid E-mail Address!");
+            }
         }
     },
     password: {
@@ -36,16 +38,18 @@ const userschema = new mongoose.Schema({
     },
     gender: {
         type: String,
-        validate(value){
-            if(!["Male","Female","Others"].includes(value)){
-                throw new Error("Invalid field!")              
+        validate(value) {
+            if (!["Male", "Female", "Others"].includes(value)) {
+                throw new Error("Invalid field!")
             }
         }
     },
     photoURL: {
         type: String,
-        validate(value){
-            if(!validator.isURL(value)) throw new Error("Invalid URL!"+error)
+        validate(value) {
+            if (!validator.isURL(value)) {
+                throw new Error("Invalid URL!");
+            }
         }
     },
     about: {
@@ -56,24 +60,28 @@ const userschema = new mongoose.Schema({
         type: [String],
         maxlength: 6,
     }
-},{timestamps: true})
+}, { timestamps: true })
 
 //Compound Indexes
 userschema.index({ firstName: 1, lastName: 1 });
 
- userschema.methods.getJWT = async function(){ //Do not use => function because of "this"
+userschema.methods.getJWT = async function () { //Do not use => function because of "this"
     const user = this
 
-    const token = await jwt.sign({_id:user._id},"privateKey",{expiresIn: "7d"})
+    const token = jwt.sign(
+        { _id: user._id },
+        process.env.JWT_KEY,
+        { expiresIn: "7d" }
+    )
     return token
 }
 
-userschema.methods.validatePassword = async function(passwordInputByUser){
+userschema.methods.validatePassword = async function (passwordInputByUser) {
     const user = this
     const passwordHash = user.password
 
-    const isPasswordValid = await bcrypt.compare(passwordInputByUser,passwordHash)
+    const isPasswordValid = await bcrypt.compare(passwordInputByUser, passwordHash)
     return isPasswordValid
 }
 
-module.exports = mongoose.model("User",userschema)
+module.exports = mongoose.model("User", userschema)

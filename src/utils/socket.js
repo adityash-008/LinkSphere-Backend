@@ -6,7 +6,10 @@ const { getOnlineUserIds, markUserOffline, markUserOnline } = require('./onlineP
 const intializeSocket = (server) => {
   const io = socket(server, {
     cors: {
-      origin: 'http://localhost:5173',
+      origin: [
+        'http://localhost:5173',
+        'https://linksphere-frontend-by5g.onrender.com'
+      ],
       credentials: true,
     },
   })
